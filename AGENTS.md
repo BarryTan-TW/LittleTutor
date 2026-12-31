@@ -40,6 +40,13 @@ with per-word analysis. Several children can share a device (**users**).
 | `ui/history/` | Score history (records + word analysis) |
 | `ui/settings/` | Users, testing mode, about |
 
+The separate web version is in `web/` ([ADR-0010](docs/adr/0010-web-version.md),
+[spec](docs/spec/web.md)). It has no build step and shares no code with the app, so a behavior
+change that applies to both must be made in both. Test it with:
+```bash
+node --test web/tests/core.test.mjs && node web/tests/ui.mjs   # ui.mjs needs Chrome
+```
+
 Unit tests live in `app/src/test/java/...` (JUnit4 + Truth). Pure logic gets tests; UI is
 verified on emulators.
 

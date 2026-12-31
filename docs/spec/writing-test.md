@@ -8,7 +8,7 @@
 - **Header:**
   - × (結束測试) to exit, the unit title (plus "・錯字練習" in practice rounds), a progress
     bar and "i / n";
-  - one "？" box per character, with zhuyin where available;
+  - one "？" box per character; once the answer is shown, the word with zhuyin where available;
   - 🔊 再聽一次 and a speech-rate slider (0.5–2.0×, persisted);
   - a warning if TTS is unavailable.
 - Each word is spoken automatically when it appears.

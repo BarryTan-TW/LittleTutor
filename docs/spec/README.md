@@ -13,3 +13,4 @@ features from [TEMPLATE.md](TEMPLATE.md).
 | [writing-test.md](writing-test.md) | Dictation test, writing board, round result | `ui/writing/` |
 | [history.md](history.md) | Score history and word analysis | `ui/history/` |
 | [settings.md](settings.md) | Users, testing mode, about | `ui/settings/` |
+| [web.md](web.md) | Web version (browser, offline) | `web/` |

@@ -46,6 +46,16 @@ This app aims to act as a "personal tutor," helping children review their lesson
 *   Adaptive layouts for portrait, landscape, and tablets (two-pane writing test and history on wide screens).
 *   The testing mode and speech rate are remembered between launches.
 
+### 🌐 Web Version
+
+[`web/index.html`](web/index.html) runs in a browser on phones, tablets and computers, with nothing to install and no account.
+
+*   **Hosted:** once GitHub Pages is enabled (Settings > Pages > Source: GitHub Actions), it is published to <https://barrytan-tw.github.io/LittleTutor/>. After the first visit it also works offline.
+*   **Single file:** download `index.html` and open it in a desktop browser.
+*   **Different from the app:** no photo OCR, and on the writing board you check the answer and mark ✓/✗ yourself.
+*   **Your data stays in that browser.** It is not synced between devices or with the app. Use 設定 > 匯出備份 regularly. On iPhone/iPad, add the page to the home screen before creating units, because Safari may clear data of sites that are rarely used.
+*   Online voices are off by default, because they send the spoken words to the browser's speech provider.
+
 ### 🛠 Tech Stack
 
 *   **Language:** Kotlin
@@ -107,6 +117,16 @@ LittleTutor（小老師）是一款專為小學生設計的整合式 Android 聽
 #### 📱 手機與平板
 *   直向、橫向與平板皆有適合的版面（寬螢幕下聽寫與成績頁採雙欄顯示）。
 *   測試方式與語速會在重新開啟 App 後保留。
+
+### 🌐 網頁版
+
+[`web/index.html`](web/index.html) 可在手機、平板與電腦的瀏覽器使用，免安裝、免帳號。
+
+*   **網址版：** 啟用 GitHub Pages（Settings > Pages > Source 選 GitHub Actions）後，會發布到 <https://barrytan-tw.github.io/LittleTutor/>。第一次開啟後可離線使用。
+*   **單一檔案版：** 下載 `index.html`，用電腦瀏覽器開啟即可。
+*   **與 App 的差異：** 沒有拍照辨識；畫板書寫後由孩子或家長對答案，再按 ✓／✗。
+*   **資料只存在該瀏覽器**，不會在裝置之間或與 App 同步，請定期使用「設定 > 匯出備份」。iPhone/iPad 請先加入主畫面再建立課文，因為 Safari 可能清除久未使用網站的資料。
+*   連網語音預設關閉，因為它會把要唸的字詞傳給瀏覽器的語音服務商。
 
 ### 🛠 技術棧
 

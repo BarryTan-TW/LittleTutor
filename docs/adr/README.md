@@ -14,3 +14,4 @@ ADR that supersedes it, and update the old ADR's status.
 | [0007](0007-ux-principles.md) | Kid/parent UX principles and hardcoded Traditional Chinese UI | Accepted |
 | [0008](0008-settings-in-shared-preferences.md) | App-wide preferences in SharedPreferences | Accepted |
 | [0009](0009-development-workflow.md) | Feature-by-feature commits, validated on emulators only | Accepted |
+| [0010](0010-web-version.md) | Separate web version as one dependency-free HTML file | Accepted |
