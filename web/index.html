@@ -5,8 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小小家教</title>
 <meta name="theme-color" content="#425A8C">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📖%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --blue: #425A8C; --mint: #2F6C5F; --good: #2E7D32; --bad: #C62828; --line: #C5C8D3; --muted: #565B69;
+  --page: #FAFAFE; --card: #ECEEF7; --mint-soft: #DDF1EB; --ink: #1B1B1F;
+  color-scheme: light;
+  font: 16px/1.5 system-ui, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.3rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1.05rem; }
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 48px; min-width: 48px; padding: 8px 18px; border: 0; border-radius: 24px;
+  background: var(--blue); color: #fff; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+button:disabled { opacity: .4; cursor: default; }
+button.outline { background: transparent; color: var(--blue); box-shadow: inset 0 0 0 1px var(--line); }
+button.text { background: transparent; color: var(--blue); padding: 8px 12px; }
+button.icon { background: transparent; color: var(--ink); padding: 0; font-size: 1.4rem; }
+button.danger { color: var(--bad); }
+button.solid-danger { background: var(--bad); }
+:focus-visible { outline: 3px solid #F2A900; outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.wrap { flex-wrap: wrap; }
+.stack { display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.error { color: var(--bad); font-size: .9rem; }
+.card { background: var(--card); border-radius: 16px; padding: 16px; }
+.notice { background: #FFF3C4; border-radius: 12px; padding: 12px 16px; }
+.notice.bad { background: #FFCDD2; }
+.big { font-size: 3.5rem; line-height: 1.2; }
+.center { text-align: center; justify-items: center; }
+.bar {
+  position: sticky; top: 0; z-index: 1; background: var(--page); min-height: 56px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+}
+.page { padding: 8px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+.units { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.words { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.badge { border-radius: 8px; padding: 2px 10px; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.badge.high { background: #C8E6C9; color: #1B5E20; } .badge.mid { background: #FFF3C4; color: #6B5300; } .badge.low { background: #FFCDD2; color: #B71C1C; }
+
+dialog { border: 0; padding: 0; color: inherit; background: var(--page); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog.full { width: 100%; height: 100%; max-width: none; max-height: none; }
+dialog.full .page { max-width: 640px; margin: 0 auto; }
+dialog.full.wide .page { max-width: 1100px; }
+dialog.small { width: min(400px, calc(100% - 32px)); max-height: calc(100% - 32px); border-radius: 24px; padding: 20px; }
+dialog.small .row { justify-content: flex-end; flex-wrap: wrap; }
+.menu button { width: 100%; text-align: left; border-radius: 12px; }
+label.field { display: grid; gap: 4px; font-weight: 600; }
+input[type=text], textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #777C8B; border-radius: 12px; background: #fff; font-weight: 400; }
+textarea { min-height: 160px; resize: vertical; }
+label.choice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 16px; background: var(--card); cursor: pointer; }
+label.choice:has(input:checked) { background: var(--mint-soft); box-shadow: inset 0 0 0 2px var(--mint); }
+label.choice input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--mint); }
+label.choice span { display: block; }
+
+.test { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); gap: 12px;
+  padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-top: max(8px, env(safe-area-inset-top)); }
+.test .work { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 240px; min-width: 0; }
+progress { width: 100%; height: 8px; accent-color: var(--blue); }
+.prompt { background: var(--mint-soft); }
+.boxes { display: flex; flex-wrap: wrap; gap: 6px; }
+.box { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid #777C8B; border-radius: 6px; font-size: 1.3rem; }
+.answer { display: flex; flex-wrap: wrap; align-items: flex-end; font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.answer span { display: grid; justify-items: center; padding: 0 1px; }
+.answer small { font-size: .8rem; font-weight: 400; color: var(--mint); line-height: 1.2; }
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.marks button { min-height: 72px; border-radius: 20px; font-size: 1.3rem; }
+.marks button:disabled { opacity: .35; } .marks button.chosen { opacity: 1; }
+.yes { background: var(--good); } .no { background: var(--bad); }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--blue); }
+.board {
+  flex: 1; min-height: 200px; position: relative; border: 2px solid #777C8B; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--line) 0, var(--line) calc(50% + 1px), transparent 0),
+    linear-gradient(transparent calc(50% - 1px), var(--line) 0, var(--line) calc(50% + 1px), transparent 0), #fff;
+}
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.board.locked { border-color: var(--mint); } .board.locked canvas { cursor: default; }
+
+.center .chips { justify-content: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border-radius: 8px; padding: 4px 12px; font-size: 1.1rem; }
+.chip.bad { background: #FFEBEE; color: var(--bad); } .chip.good { background: #E8F5E9; color: var(--good); }
+.actions { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; width: 100%; }
+.tiles { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
+.tiles .card { padding: 10px 4px; } .tiles strong { display: block; font-size: 1.25rem; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.columns { display: grid; gap: 16px; }
+.columns > [data-tab] { display: none; }
+.columns.records > [data-tab=records], .columns.words > [data-tab=words] { display: grid; }
+summary { cursor: pointer; min-height: 48px; }
+.good-text { color: var(--good); } .bad-text { color: var(--bad); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; pointer-events: none;
+  width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 12px; background: #2E3038; color: #fff; }
+
+@media (min-width: 600px), (orientation: landscape) {
+  .test.two { height: 100vh; height: 100dvh; flex-direction: row; gap: 16px; }
+  .test.two .side { flex: 0 0 40%; max-width: 420px; overflow-y: auto; padding: 4px; }
+  .actions { grid-template-columns: repeat(4, 1fr); }
+  .tabs { display: none; }
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .columns > [data-tab] { display: grid !important; }
+}
+@media (max-width: 380px) { .actions button { padding: 8px 6px; } }
+</style>
 </head>
 <body>
+<div id="main"><noscript>請開啟瀏覽器的 JavaScript 功能。</noscript></div>
 <script id="core">
 /* Pure logic: no DOM, storage or clock access. Tested by web/tests/core.test.mjs. */
 (() => {
@@ -206,6 +320,831 @@
     deleteUser, saveUnit, deleteUnit, moveUnit, addRecord, clearRecords, correctCount, recordPercent,
     latestPercent, historyFor, newRound, answer, advance, roundResults, parseData, backupName, pickVoice,
   };
+})();
+</script>
+<script id="app">
+(() => {
+  'use strict';
+
+  const core = globalThis.LittleTutorCore;
+  const APP_VERSION = '1.0.0';
+  const KEY = 'littletutor.v1';
+  const TIP_KEY = 'littletutor.homeScreenTipClosed';
+  const DAY = 86400000;
+  const ADVANCE_DELAY = 400;
+
+  const $ = (selector) => document.querySelector(selector);
+  const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+  /** Builds an element. Strings always become text nodes, so user input can never turn into markup. */
+  function el(tag, props = {}, ...children) {
+    const [name, ...classes] = tag.split('.');
+    const node = document.createElement(name);
+    if (classes.length) node.className = classes.join(' ');
+    for (const [key, value] of Object.entries(props)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+      else if (key in node && typeof value !== 'string') node[key] = value;
+      else node.setAttribute(key, value);
+    }
+    node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+    return node;
+  }
+  const button = (label, onclick, props = {}, style = '') =>
+    el(`button${style}`, { type: 'button', 'data-key': label, onclick, ...props }, label);
+
+  /* ---------- State and storage ---------- */
+
+  const state = {
+    data: null,
+    corrupt: null, // raw text that could not be read; never overwritten without confirmation
+    saveError: false,
+    test: null,
+    speechStatus: 'LOADING',
+    speechFailed: false,
+  };
+
+  function readRaw() {
+    try { return localStorage.getItem(KEY); } catch { state.saveError = true; return null; }
+  }
+  function write(data) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      state.saveError = false;
+    } catch { state.saveError = true; }
+  }
+  // Each tab keeps its own current child, even when another tab switches.
+  function keepCurrentUser(fresh) {
+    return state.data ? core.switchUser(fresh, state.data.currentUserId) : fresh;
+  }
+  function load() {
+    const raw = readRaw();
+    if (raw === null) {
+      state.data = core.createData(newId());
+      write(state.data);
+      return;
+    }
+    const parsed = core.parseData(raw);
+    if (parsed.ok) state.data = parsed.data;
+    else state.corrupt = raw;
+  }
+
+  /** Applies [change] to the latest stored data, so changes from another tab are kept. */
+  function commit(change) {
+    let base = state.data;
+    // After a failed write, memory is newer than storage.
+    const raw = state.saveError ? null : readRaw();
+    if (raw !== null) {
+      const parsed = core.parseData(raw);
+      if (!parsed.ok) {
+        state.corrupt = raw;
+        render();
+        return false;
+      }
+      base = keepCurrentUser(parsed.data);
+    }
+    state.data = change(base);
+    write(state.data);
+    render();
+    return !state.saveError;
+  }
+  const update = (patch) => { Object.assign(state, patch); render(); };
+  const me = () => core.currentUser(state.data);
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY || event.newValue === null || state.saveError) return;
+    const parsed = core.parseData(event.newValue);
+    if (!parsed.ok) return;
+    const before = state.data?.currentUserId;
+    state.data = keepCurrentUser(parsed.data);
+    state.corrupt = null;
+    if (before && state.data.currentUserId !== before) while (dialogs.length) closeDialog();
+    updateVoice();
+    render();
+  });
+
+  /* ---------- Dialogs and the Back button ---------- */
+
+  const dialogs = [];
+
+  // One extra history entry is kept while a dialog or test is open, so Back closes that instead of the page.
+  let guarded = Boolean(history.state?.guard);
+  let releasing = false;
+  function syncGuard() {
+    if (releasing) return;
+    const needed = dialogs.length > 0 || state.test !== null;
+    if (needed && !guarded) {
+      history.pushState({ guard: true }, '');
+      guarded = true;
+    } else if (!needed && guarded) {
+      guarded = false;
+      releasing = true;
+      history.back();
+    }
+  }
+  window.addEventListener('popstate', () => {
+    if (releasing) releasing = false;
+    else {
+      guarded = false;
+      if (dialogs.length) closeDialog();
+      else if (state.test) leaveTest();
+    }
+    syncGuard();
+  });
+
+  /** [build] returns { style, label, content, refresh }; refresh runs on every render. */
+  function openDialog({ style, label, content, refresh }) {
+    const node = el(`dialog.${style}`, { 'aria-label': label }, content);
+    const dialog = { node, refresh, focusKey: document.activeElement?.dataset?.key };
+    node.addEventListener('cancel', (event) => { event.preventDefault(); closeDialog(dialog); });
+    node.addEventListener('close', () => closeDialog(dialog));
+    document.body.append(node);
+    dialogs.push(dialog);
+    refresh?.();
+    node.showModal();
+    syncGuard();
+    return dialog;
+  }
+  function closeDialog(dialog = dialogs.at(-1)) {
+    const index = dialogs.indexOf(dialog);
+    if (index < 0) return;
+    dialogs.splice(index, 1);
+    dialog.node.close();
+    dialog.node.remove();
+    focusKey(dialog.focusKey);
+    syncGuard();
+  }
+  function fullDialog({ title, action, content, refresh, wide }) {
+    openDialog({
+      style: wide ? 'full.wide' : 'full',
+      label: title,
+      refresh,
+      content: [
+        el('header.bar.row', {},
+          button('✕', () => closeDialog(), { 'aria-label': '關閉' }, '.icon'),
+          el('h1.grow', {}, title), action),
+        content,
+      ],
+    });
+  }
+  function confirmDialog({ title, message, action, cancel = '取消', onConfirm }) {
+    const dialog = openDialog({
+      style: 'small',
+      label: title,
+      content: el('div.stack', {},
+        el('h2', {}, title), el('p', {}, message),
+        el('div.row', {},
+          button(cancel, () => closeDialog(dialog), { autofocus: true }, '.text'),
+          button(action, () => { closeDialog(dialog); onConfirm(); }, {}, '.solid-danger'))),
+    });
+  }
+
+  function focusKey(key) {
+    if (!key) return;
+    const scope = dialogs.at(-1)?.node || $('#main');
+    scope.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  }
+  let toastTimer;
+  function toast(text) {
+    $('.toast')?.remove();
+    clearTimeout(toastTimer);
+    const node = el('div.toast', { role: 'status' }, text);
+    (dialogs.at(-1)?.node || document.body).append(node);
+    toastTimer = setTimeout(() => node.remove(), 3500);
+  }
+
+  function render() {
+    const key = document.activeElement?.dataset?.key;
+    const main = $('#main');
+    if (state.corrupt !== null) main.replaceChildren(corruptScreen());
+    else if (state.test) main.replaceChildren(state.test.round.finished ? resultScreen() : testScreen());
+    else main.replaceChildren(homeScreen());
+    for (const dialog of dialogs) dialog.refresh?.();
+    if (key && document.activeElement?.dataset?.key !== key) focusKey(key);
+  }
+
+  /* ---------- Home ---------- */
+
+  const saveWarning = () => state.saveError && el('div.notice.bad.stack', { role: 'alert' },
+    el('p', {}, '⚠ 無法保存資料。瀏覽器可能停用了儲存功能或空間已滿，關閉網頁後資料會消失。'),
+    el('div', {}, button('立即匯出', exportBackup, {}, '.outline')));
+
+  const badge = (percent) =>
+    el(`span.badge.${percent >= 90 ? 'high' : percent >= 60 ? 'mid' : 'low'}`, {}, `最近 ${percent}%`);
+
+  function homeScreen() {
+    const { units, name } = me();
+    return el('div', {},
+      el('header.bar.row', {},
+        el('div.grow', {}, el('h1', {}, '小小家教'), el('div.muted', {}, `使用者：${name}`)),
+        button('⚙', openSettings, { 'aria-label': '設定', title: '設定' }, '.icon')),
+      el('main.page.stack', {},
+        saveWarning(), homeScreenTip(),
+        units.length === 0
+          ? el('div.stack.center', { style: 'padding-top: 24px' },
+            el('div.big', {}, '📚'), el('h2', {}, '還沒有課文'),
+            el('p.muted', {}, '新增一個課文單元，輸入或貼上字詞，就可以開始聽寫。'),
+            button('新增課文單元', () => openEditor(null)))
+          : [
+            el('div.row.wrap', {},
+              el('h2.grow', {}, `我的課文（${units.length}）`),
+              button('全部成績', () => openHistory(null), {}, '.outline'),
+              button('＋ 新增課文', () => openEditor(null), { 'aria-label': '新增課文' })),
+            el('div.units', {}, units.map(unitCard)),
+          ]));
+  }
+
+  function unitCard(unit) {
+    const percent = core.latestPercent(me(), unit.title);
+    return el('section.card.stack', {},
+      el('div.row', {},
+        el('h3.grow', {}, unit.title),
+        button('⋮', () => openMenu(unit.id), { 'aria-label': `更多操作 ${unit.title}`, 'data-key': `menu-${unit.id}` }, '.icon')),
+      el('p.words', {}, unit.words.join('、')),
+      el('div.row', {},
+        el('span.muted', {}, `${unit.words.length} 個字詞`),
+        percent !== null && badge(percent),
+        el('span.grow'),
+        button('開始', () => startTest(unit.id), { 'aria-label': `開始 ${unit.title}`, 'data-key': `start-${unit.id}` })));
+  }
+
+  function openMenu(id) {
+    const { units } = me();
+    const index = units.findIndex((unit) => unit.id === id);
+    const unit = units[index];
+    const item = (label, action, props = {}, style = '') =>
+      button(label, () => { closeDialog(dialog); action(); }, props, `.text${style}`);
+    const dialog = openDialog({
+      style: 'small.menu',
+      label: '更多操作',
+      content: el('div', {},
+        el('h2', {}, unit.title),
+        item('測試歷史', () => openHistory(id)),
+        item('編輯內容', () => openEditor(id)),
+        item('上移', () => commit((data) => core.moveUnit(data, id, -1)), { disabled: index === 0 }),
+        item('下移', () => commit((data) => core.moveUnit(data, id, 1)), { disabled: index === units.length - 1 }),
+        item('刪除', () => confirmDialog({
+          title: `刪除「${unit.title}」？`,
+          message: '這個課文和它的所有考試紀錄都會一起刪除，而且無法復原。',
+          action: '刪除',
+          onConfirm: () => commit((data) => core.deleteUnit(data, id)),
+        }), {}, '.danger'),
+        item('取消', () => {})),
+    });
+  }
+
+  function openEditor(id) {
+    const unit = me().units.find((item) => item.id === id);
+    let touched = Boolean(unit);
+    const title = el('input', { type: 'text', id: 'unit-title', maxlength: '60', placeholder: '例如：第一課 春天來了', autocomplete: 'off', 'aria-describedby': 'title-error' });
+    const words = el('textarea', { id: 'unit-words', placeholder: '春天、花朵\n蝴蝶' });
+    title.value = unit?.title || '';
+    words.value = unit?.words.join('、') || '';
+    const error = el('span.error', { id: 'title-error', role: 'alert' });
+    const count = el('span.muted');
+    const save = button('儲存', () => {
+      const edited = { id: id || newId(), title: title.value, words: core.parseWords(words.value) };
+      closeDialog();
+      if (commit((data) => core.saveUnit(data, edited))) toast('已儲存課文');
+      navigator.storage?.persist?.().catch(() => {});
+    }, { 'data-key': 'save' });
+    const refresh = () => {
+      const problem = core.titleError(title.value, me().units.filter((item) => item.id !== id).map((item) => item.title));
+      const total = core.parseWords(words.value).length;
+      error.textContent = problem && touched ? problem : '';
+      title.setAttribute('aria-invalid', String(Boolean(problem && touched)));
+      count.textContent = `用「、」「，」或換行分隔　目前 ${total} 個字詞`;
+      save.disabled = Boolean(problem) || total === 0;
+    };
+    title.addEventListener('input', () => { touched = true; refresh(); });
+    words.addEventListener('input', refresh);
+    fullDialog({
+      title: id ? '編輯課文' : '新增課文',
+      action: save,
+      refresh,
+      content: el('div.page.stack', {},
+        el('label.field', {}, '課文名稱', title), error,
+        el('label.field', {}, '字詞', words), count,
+        el('p.notice', {}, '小技巧：用手機「從照片複製文字」，再貼到這裡。')),
+    });
+  }
+
+  /* ---------- Settings and backup ---------- */
+
+  function openSettings() {
+    const users = el('div.stack', { role: 'radiogroup', 'aria-label': '使用者' });
+    const modes = el('div.stack', { role: 'radiogroup', 'aria-label': '聽寫方式' });
+    const online = el('div');
+    const backup = el('div.stack');
+    const name = el('input', { type: 'text', id: 'user-name', maxlength: '30', 'aria-label': '新使用者名稱', placeholder: '新使用者名稱', autocomplete: 'off' });
+    const error = el('span.error', { role: 'alert' });
+    const canAdd = () => name.value.trim() !== '' && !core.isDuplicateUserName(state.data, name.value);
+    const add = button('新增', () => {
+      const added = name.value;
+      name.value = '';
+      commit((data) => core.addUser(data, added, newId()));
+      toast(`已切換到「${added.trim()}」`);
+    });
+    const refreshName = () => {
+      error.textContent = core.isDuplicateUserName(state.data, name.value) ? '已經有這個名字了' : '';
+      add.disabled = !canAdd();
+    };
+    name.addEventListener('input', refreshName);
+    name.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && canAdd()) add.click();
+    });
+
+    const setting = (patch) => commit((data) => ({ ...data, settings: { ...data.settings, ...patch } }));
+    const choice = (group, value, checked, title, note, onchange) => el('label.choice', {},
+      el('input', { type: 'radio', name: group, value, checked, 'data-key': `${group}-${value}`, onchange }),
+      el('span.grow', {}, el('strong', {}, title), note && el('span.muted', {}, note)));
+
+    const refresh = () => {
+      const { data } = state;
+      users.replaceChildren(...data.users.map((user) => {
+        const current = user.id === data.currentUserId;
+        const card = choice('user', user.id, current, user.name, current ? '使用中' : '',
+          () => commit((latest) => core.switchUser(latest, user.id)));
+        card.classList.add('grow');
+        return el('div.row', {}, card, data.users.length > 1 && button('🗑', () => confirmDialog({
+          title: `刪除「${user.name}」？`,
+          message: '這位使用者的所有課文和成績都會一起刪除，而且無法復原。',
+          action: '刪除',
+          onConfirm: () => commit((latest) => core.deleteUser(latest, user.id)),
+        }), { 'aria-label': `刪除 ${user.name}` }, '.icon'));
+      }));
+      if (data.users.length === 1) users.append(el('p.muted', {}, '至少要保留一位使用者。'));
+      const { testingMode, allowOnlineVoice } = data.settings;
+      modes.replaceChildren(
+        choice('mode', 'MANUAL_CONFIRM', testingMode === 'MANUAL_CONFIRM', '自行確認', '孩子寫在紙上，家長看過後按 ✓ 或 ✗。', () => setting({ testingMode: 'MANUAL_CONFIRM' })),
+        choice('mode', 'WRITING_BOARD', testingMode === 'WRITING_BOARD', '畫板書寫', '孩子直接在螢幕上寫，寫完對答案，再按 ✓ 或 ✗。', () => setting({ testingMode: 'WRITING_BOARD' })));
+      online.replaceChildren(el('label.choice', {},
+        el('input', { type: 'checkbox', id: 'online-voice', checked: allowOnlineVoice, 'data-key': 'online-voice',
+          onchange: (event) => { setting({ allowOnlineVoice: event.target.checked }); updateVoice(); } }),
+        el('span.grow', {}, el('strong', {}, '允許連網語音'),
+          el('span.muted', {}, '裝置沒有離線中文語音時才會使用。要唸的字詞會傳給瀏覽器的語音服務商，離線時無法使用。'))));
+      backup.replaceChildren(...[
+        backupIsDue(data) && el('p.notice', {}, '已經超過 30 天沒有備份，建議匯出備份。'),
+        el('p.muted', {}, '資料只存在這個瀏覽器裡。換裝置或清除瀏覽資料前，請先匯出。'),
+        el('p.muted', {}, data.lastBackupAt ? `上次匯出：${formatTime(data.lastBackupAt)}` : '還沒有匯出過備份。'),
+      ].filter(Boolean));
+      refreshName();
+    };
+
+    const file = el('input', { type: 'file', id: 'import-file', accept: '.json,application/json', hidden: true });
+    file.addEventListener('change', () => { importBackup(file.files[0]); file.value = ''; });
+    fullDialog({
+      title: '設定',
+      action: button('完成', () => closeDialog(), {}, '.text'),
+      refresh,
+      content: el('div.page.stack', {},
+        el('h2', {}, '使用者'), el('p.muted', {}, '每位使用者有自己的課文和成績。點一下名字就能切換。'), users,
+        el('div.row', {}, el('div.grow', {}, name), add), error,
+        el('h2', {}, '聽寫方式'), modes,
+        el('h2', {}, '語音'), online,
+        el('h2', {}, '備份'), backup,
+        el('div.row.wrap', {}, button('匯出備份', exportBackup), button('匯入備份', () => file.click(), {}, '.outline')), file,
+        el('h2', {}, '關於'), el('p', {}, `LittleTutor 小老師 網頁版 v${APP_VERSION}`), el('p', {}, '作者：Barry Tan'), el('p', {}, 'Email：shihhong.tan@gmail.com')),
+    });
+  }
+
+  function backupIsDue(data) {
+    const times = data.users.flatMap((user) => user.records.map((record) => record.timestamp));
+    if (!times.length) return false;
+    const since = data.lastBackupAt ?? times.reduce((a, b) => Math.min(a, b));
+    return Date.now() - since > 30 * DAY;
+  }
+
+  const isAppleMobile = /iP(hone|ad|od)/.test(navigator.userAgent)
+    || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+
+  async function exportBackup() {
+    const lastBackupAt = Date.now();
+    // Read through commit so that changes from another tab are included.
+    if (!commit((data) => data) && state.corrupt !== null) return;
+    const text = JSON.stringify({ ...state.data, lastBackupAt }, null, 2);
+    if (await saveFile(text, core.backupName(new Date()))) {
+      commit((data) => ({ ...data, lastBackupAt }));
+      toast('已匯出備份');
+    }
+  }
+  async function saveFile(text, name) {
+    const file = new File([text], name, { type: 'application/json' });
+    // Downloads are unreliable in iOS home-screen apps; the share sheet can save to Files.
+    if (isAppleMobile && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return true;
+      } catch (error) {
+        if (error.name === 'AbortError') return false;
+      }
+    }
+    const url = URL.createObjectURL(file);
+    const link = el('a', { href: url, download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  }
+  async function importBackup(file) {
+    if (!file) return;
+    let parsed;
+    try { parsed = core.parseData(await file.text()); } catch { parsed = { ok: false, error: '無法讀取這個檔案。' }; }
+    if (!parsed.ok) { toast(`匯入失敗：${parsed.error}`); return; }
+    const { data } = parsed;
+    const total = (key) => data.users.reduce((sum, user) => sum + user[key].length, 0);
+    confirmDialog({
+      title: '匯入備份？',
+      message: `檔案內有 ${data.users.length} 位使用者、${total('units')} 個課文、${total('records')} 筆成績。匯入後會取代目前的全部資料，而且無法復原。`,
+      action: '取代並匯入',
+      onConfirm: () => {
+        if (commit(() => data)) toast('已匯入備份');
+        updateVoice();
+      },
+    });
+  }
+
+  function corruptScreen() {
+    return el('main.page.stack', {},
+      el('div.big', {}, '⚠️'), el('h1', {}, '資料無法讀取'),
+      el('p', {}, '儲存的資料可能已損壞，或來自較新的版本。原始資料還在，沒有被更動。建議先下載原始資料，再重新開始。'),
+      el('div.row.wrap', {},
+        button('下載原始資料', () => saveFile(state.corrupt, 'littletutor-raw.json')),
+        button('重新開始', () => confirmDialog({
+          title: '重新開始？',
+          message: '會刪除這個瀏覽器裡的所有課文和成績，而且無法復原。',
+          action: '清除並重新開始',
+          onConfirm: () => {
+            stopTest();
+            const data = core.createData(newId());
+            write(data);
+            update({ data, corrupt: null });
+          },
+        }), {}, '.outline')));
+  }
+
+  function homeScreenTip() {
+    if (!isAppleMobile || navigator.standalone || !location.protocol.startsWith('http')) return null;
+    try { if (localStorage.getItem(TIP_KEY)) return null; } catch { return null; }
+    return el('div.notice.row', {},
+      el('p.grow', {}, '建議在建立課文前，先用 Safari 的「分享 → 加入主畫面」，之後從主畫面開啟。Safari 可能會清除久未使用網站的資料，而且主畫面版的資料是分開的。'),
+      button('✕', () => {
+        try { localStorage.setItem(TIP_KEY, '1'); } catch { /* the tip just stays */ }
+        render();
+      }, { 'aria-label': '關閉提示' }, '.icon'));
+  }
+
+  /* ---------- Speech ---------- */
+
+  const synth = window.speechSynthesis;
+  let voice = null;
+  let waitingWord = null; // spoken as soon as voices finish loading
+  let utterance = null; // kept referenced, or Chrome may drop its events
+
+  function updateVoice() {
+    const voices = synth ? synth.getVoices() : [];
+    if (synth && !voices.length && state.speechStatus === 'LOADING') return;
+    const picked = core.pickVoice(voices, state.data?.settings.allowOnlineVoice === true);
+    voice = picked.voice;
+    const changed = state.speechStatus !== picked.status;
+    state.speechStatus = picked.status;
+    if (waitingWord !== null && voice) speak(waitingWord);
+    if (changed && state.test) render();
+  }
+  function speak(word) {
+    waitingWord = voice ? null : word;
+    if (!voice) return;
+    synth.cancel();
+    utterance = new SpeechSynthesisUtterance(word);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    utterance.rate = state.data.settings.speechRate;
+    const current = utterance;
+    const failed = (value) => { if (current === utterance && state.speechFailed !== value) update({ speechFailed: value }); };
+    utterance.onstart = () => failed(false);
+    utterance.onerror = (event) => { if (!['canceled', 'interrupted'].includes(event.error)) failed(true); };
+    synth.speak(utterance);
+  }
+  function stopSpeaking() {
+    waitingWord = null;
+    utterance = null;
+    synth?.cancel();
+  }
+  function speechWarning() {
+    if (state.speechStatus === 'ONLINE_BLOCKED') return '⚠ 這台裝置只有連網語音。可以到首頁的「設定」開啟「允許連網語音」，或由家長唸出題目。';
+    if (state.speechStatus === 'UNAVAILABLE') return '⚠ 無法朗讀：請到系統設定安裝中文語音，或由家長唸出題目。';
+    return state.speechFailed ? '⚠ 朗讀失敗，請再按一次「再聽一次」，或由家長唸出題目。' : null;
+  }
+
+  /* ---------- Test ---------- */
+
+  let advanceTimer;
+  let board = null;
+
+  function startTest(unitId) {
+    const unit = me().units.find((item) => item.id === unitId);
+    if (!unit?.words.length) { toast('這課還沒有字詞，請先編輯加入'); return; }
+    state.test = { unitId, userId: me().id, title: unit.title, words: unit.words, mode: state.data.settings.testingMode };
+    beginRound(unit.words, false);
+    syncGuard();
+  }
+  function beginRound(words, practice) {
+    clearTimeout(advanceTimer);
+    state.test.round = core.newRound(words, practice, Math.random);
+    state.test.saved = null;
+    showQuestion();
+  }
+  function showQuestion() {
+    const { test } = state;
+    test.showAnswer = false;
+    $('.toast')?.remove(); // it would cover the buttons
+    board?.dispose();
+    board = test.mode === 'WRITING_BOARD' ? createBoard() : null;
+    render();
+    window.scrollTo(0, 0);
+    speak(test.round.words[test.round.index]);
+  }
+  function mark(isCorrect) {
+    const { test } = state;
+    const round = core.answer(test.round, isCorrect);
+    if (round === test.round) return;
+    test.round = round;
+    render();
+    advanceTimer = setTimeout(() => {
+      test.round = core.advance(test.round);
+      if (test.round.finished) finishRound(); else showQuestion();
+    }, ADVANCE_DELAY);
+  }
+  function finishRound() {
+    const { test } = state;
+    stopSpeaking();
+    board?.dispose();
+    board = null;
+    if (!test.round.practice) {
+      let found = false;
+      const written = commit((data) => {
+        const user = data.users.find((item) => item.id === test.userId);
+        if (!user) return data;
+        found = true;
+        // Another tab may have renamed the unit during the round.
+        const unitTitle = user.units.find((unit) => unit.id === test.unitId)?.title || test.title;
+        return core.addRecord(data, user.id, { id: newId(), timestamp: Date.now(), unitTitle, results: core.roundResults(test.round) });
+      });
+      test.saved = written && found;
+    }
+    render();
+    window.scrollTo(0, 0);
+  }
+  function stopTest() {
+    clearTimeout(advanceTimer);
+    stopSpeaking();
+    board?.dispose();
+    board = null;
+    state.test = null;
+  }
+  function goHome() {
+    stopTest();
+    render();
+    syncGuard();
+  }
+  function leaveTest() {
+    if (state.test.round.finished) { goHome(); return; }
+    confirmDialog({ title: '結束測試？', message: '目前的作答進度將不會保存。', action: '結束', cancel: '繼續測試', onConfirm: goHome });
+  }
+  window.addEventListener('beforeunload', (event) => {
+    if (state.test && !state.test.round.finished) event.preventDefault();
+  });
+
+  const answerText = (word) => el('div.answer', {}, core.chars(word).map((char) =>
+    el('span', {}, core.zhuyin(char) && el('small', {}, core.zhuyin(char)), char)));
+
+  function testScreen() {
+    const { test } = state;
+    const { round } = test;
+    const word = round.words[round.index];
+    const onBoard = test.mode === 'WRITING_BOARD';
+    const warning = speechWarning();
+    const rate = state.data.settings.speechRate;
+    const rateLabel = el('span', {}, `語速 ${rate.toFixed(1)}x`);
+
+    const side = el('div.stack.side', {},
+      el('div.row', {},
+        button('✕', leaveTest, { 'aria-label': '結束測試' }, '.icon'),
+        el('div.grow', {},
+          el('div.row', {}, el('strong.grow', {}, test.title + (round.practice ? '・錯字練習' : '')), el('span', {}, `${round.index + 1} / ${round.words.length}`)),
+          el('progress', { max: round.words.length, value: round.index + 1, 'aria-label': '進度' }))),
+      el('div.card.prompt.row', {},
+        el('div.grow.stack', {}, el('span.muted', {}, test.showAnswer ? '正確答案' : '請寫出聽到的字詞'),
+          test.showAnswer ? answerText(word) : el('div.boxes', {}, core.chars(word).map(() => el('span.box', {}, '？')))),
+        !onBoard && button(test.showAnswer ? '隱藏答案' : '看答案', () => { test.showAnswer = !test.showAnswer; render(); }, { 'data-key': 'answer' }, '.text')),
+      el('div.row', {},
+        button('🔊 再聽一次', () => speak(word), {}, '.outline'),
+        el('label.grow.muted', {}, rateLabel, el('input', {
+          type: 'range', min: '0.5', max: '2', step: '0.25', value: String(rate), 'data-key': 'rate', 'aria-label': '語速',
+          oninput: (event) => { rateLabel.textContent = `語速 ${Number(event.target.value).toFixed(1)}x`; },
+          onchange: (event) => {
+            const speechRate = Number(event.target.value);
+            commit((data) => ({ ...data, settings: { ...data.settings, speechRate } }));
+          },
+        }))),
+      warning && el('p.notice', { role: 'status' }, warning),
+      saveWarning());
+
+    const chosen = round.answers[round.index];
+    const marks = () => el('div.marks', {}, [[true, '✓ 正確', 'yes'], [false, '✗ 錯誤', 'no']].map(([value, label, style]) =>
+      button(label, () => mark(value), { disabled: round.advancing }, `.${style}${round.advancing && chosen === value ? '.chosen' : ''}`)));
+
+    if (!onBoard) {
+      return el('main.test.two', {}, side,
+        el('div.work', {}, el('div.grow'), el('p.muted.center', {}, '請孩子寫在紙上，寫完後對照答案，按下正確或錯誤。'), marks()));
+    }
+    const locked = test.showAnswer;
+    board.setLocked(locked);
+    return el('main.test.two', {}, side, el('div.work', {},
+      board.node,
+      locked ? marks() : el('div.row', {},
+        board.undoButton, board.clearButton,
+        button('對答案', () => { test.showAnswer = true; render(); }, {}, '.grow'))));
+  }
+
+  function createBoard() {
+    const canvas = el('canvas', { role: 'img', 'aria-label': '手寫板' });
+    const node = el('div.board', {}, canvas);
+    const undoButton = button('↶ 復原', () => { strokes.pop(); draw(); }, { 'data-key': 'undo' }, '.outline');
+    const clearButton = button('清空', () => { strokes.length = 0; draw(); }, {}, '.outline');
+    const strokes = [];
+    let frame = null; // board size when the first stroke was drawn; all points use its coordinates
+    let pointer = null;
+    let locked = false;
+
+    // Fits the original frame inside the current board, so rotating never stretches the writing.
+    const view = () => {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!frame || !strokes.length) frame = { width, height };
+      const scale = Math.min(width / frame.width, height / frame.height) || 1;
+      return { scale, x: (width - frame.width * scale) / 2, y: (height - frame.height * scale) / 2 };
+    };
+    function draw() {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const { scale, x, y } = view();
+      const context = canvas.getContext('2d');
+      context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * x, ratio * y);
+      context.lineWidth = 8;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.strokeStyle = '#1B1B1F';
+      context.fillStyle = '#1B1B1F';
+      for (const stroke of strokes) {
+        // A tap has no length, so the line alone would draw nothing.
+        context.beginPath();
+        context.arc(stroke[0].x, stroke[0].y, context.lineWidth / 2, 0, Math.PI * 2);
+        context.fill();
+        context.beginPath();
+        context.moveTo(stroke[0].x, stroke[0].y);
+        for (const point of stroke) context.lineTo(point.x, point.y);
+        context.stroke();
+      }
+      undoButton.disabled = strokes.length === 0;
+      clearButton.disabled = strokes.length === 0;
+    }
+    const pointOf = (event) => {
+      const box = canvas.getBoundingClientRect();
+      const { scale, x, y } = view();
+      return { x: (event.clientX - box.left - x) / scale, y: (event.clientY - box.top - y) / scale };
+    };
+    canvas.addEventListener('pointerdown', (event) => {
+      if (locked || pointer !== null || event.button !== 0) return;
+      event.preventDefault();
+      pointer = event.pointerId;
+      canvas.setPointerCapture(pointer);
+      const point = pointOf(event);
+      strokes.push([point]);
+      draw();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== pointer) return;
+      const events = event.getCoalescedEvents?.() || [];
+      strokes.at(-1).push(...(events.length ? events : [event]).map(pointOf));
+      draw();
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(type, (event) => { if (event.pointerId === pointer) pointer = null; });
+    }
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    draw();
+    return {
+      node, undoButton, clearButton,
+      setLocked(value) { locked = value; if (value) pointer = null; node.classList.toggle('locked', value); },
+      dispose: () => observer.disconnect(),
+    };
+  }
+
+  function resultScreen() {
+    const { test } = state;
+    const results = core.roundResults(test.round);
+    const correct = results.filter((result) => result.isCorrect);
+    const wrong = results.filter((result) => !result.isCorrect);
+    const percent = Math.floor((correct.length * 100) / results.length);
+    const section = (title, list, style) => list.length > 0 && el('section.stack', { style: 'width: 100%' },
+      el('h3', {}, `${title}（${list.length}）`), el('div.chips', {}, list.map(({ word }) => el(`span.chip.${style}`, {}, word))));
+    const status = test.round.practice ? '錯字練習不列入成績'
+      : test.saved ? '成績已自動儲存' : '⚠ 成績無法保存，請先匯出備份再關閉網頁。';
+    return el('main.page.stack.center', { style: 'max-width: 800px; margin: 0 auto' },
+      el('div.big', {}, percent >= 90 ? '🏆' : percent >= 60 ? '👍' : '💪'),
+      el('h1', {}, wrong.length ? '本輪完成！' : '全部答對，太棒了！'),
+      el('h2', {}, `答對 ${correct.length} / ${results.length}（${percent}%）`),
+      el('p.muted', { role: 'status' }, status),
+      saveWarning(),
+      section('需要加強', wrong, 'bad'), section('答對', correct, 'good'),
+      el('div.actions', {},
+        wrong.length > 0 && button(`練習錯字（${wrong.length}）`, () => beginRound(wrong.map(({ word }) => word), true)),
+        button('再測一輪', () => beginRound(test.words, false), {}, wrong.length ? '.outline' : ''),
+        button('查看成績', () => openHistory(test.unitId), {}, '.outline'),
+        button('回到首頁', goHome, {}, '.outline')));
+  }
+
+  /* ---------- History ---------- */
+
+  function formatTime(timestamp) {
+    const date = new Date(timestamp);
+    const pad = (number) => String(number).padStart(2, '0');
+    return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function openHistory(unitId) {
+    const title = unitId === null ? null : me().units.find((unit) => unit.id === unitId)?.title ?? null;
+    const body = el('div.page.stack');
+    const clear = button('清除紀錄', () => confirmDialog({
+      title: '清除成績紀錄？',
+      message: title === null ? '將刪除所有考試紀錄，無法復原。' : `將刪除「${title}」的所有考試紀錄，無法復原。`,
+      action: '清除',
+      onConfirm: () => commit((data) => core.clearRecords(data, title)),
+    }), {}, '.text.danger');
+    let tab = 'records';
+    const refresh = () => {
+      const { records, words, summary } = core.historyFor(me(), title);
+      clear.hidden = records.length === 0;
+      if (!records.length) {
+        body.replaceChildren(el('div.stack.center', { style: 'padding-top: 24px' },
+          el('div.big', {}, '📝'), el('h2', {}, '還沒有考試紀錄'), el('p.muted', {}, '完成一輪聽寫後，成績會自動出現在這裡。')));
+        return;
+      }
+      const tile = (label, value) => el('div.card', {}, el('strong', {}, value), el('span.muted', {}, label));
+      const tabButton = (id, label) => button(label, () => { tab = id; refresh(); focusKey(`tab-${id}`); },
+        { 'data-key': `tab-${id}`, 'aria-pressed': String(tab === id) }, tab === id ? '' : '.outline');
+      body.replaceChildren(
+        el('div.tiles', {}, tile('測驗次數', String(summary.count)), tile('最近', `${summary.latest}%`), tile('平均', `${summary.average}%`), tile('最佳', `${summary.best}%`)),
+        el('div.tabs', {}, tabButton('records', '考試紀錄'), tabButton('words', '字詞分析')),
+        el(`div.columns.${tab}`, {},
+          el('section.stack', { 'data-tab': 'records' }, el('h2', {}, `考試紀錄（${records.length}）`), records.map((record) => recordCard(record, title === null))),
+          el('section.stack', { 'data-tab': 'words' }, el('h2', {}, '字詞分析（錯最多的在前）'), words.map((stat) =>
+            el('div.card.row.wrap', {}, el('strong.grow', {}, stat.word),
+              el('span', { class: stat.wrong ? 'bad-text' : 'good-text' }, `錯 ${Math.floor(stat.errorRate * 100)}%`),
+              el('span.muted', {}, `✓ ${stat.correct}　✗ ${stat.wrong}`))))));
+    };
+    fullDialog({ title: title === null ? '全部成績' : `成績・${title}`, action: clear, content: body, refresh, wide: true });
+  }
+
+  function recordCard(record, showTitle) {
+    const percent = core.recordPercent(record);
+    const wrong = record.results.filter((result) => !result.isCorrect);
+    const color = percent >= 60 ? 'good-text' : 'bad-text';
+    return el('details.card', {},
+      el('summary', {}, showTitle && el('strong', {}, `${record.unitTitle}　`), formatTime(record.timestamp),
+        el('div.row', {}, el('progress.grow', { max: 100, value: percent, 'aria-label': '正確率' }),
+          el('strong', { class: color }, `${percent}%`), el('span.muted', {}, `${record.results.length - wrong.length} / ${record.results.length}`))),
+      wrong.length ? el('div.stack', {}, el('span.bad-text', {}, '寫錯的字詞'), el('div.chips', {}, wrong.map(({ word }) => el('span.chip.bad', {}, word))))
+        : el('p.good-text', {}, '全部答對 🎉'));
+  }
+
+  /* ---------- Start ---------- */
+
+  load();
+  updateVoice();
+  synth?.addEventListener?.('voiceschanged', updateVoice);
+  // Some browsers never report that the voice list is empty.
+  setTimeout(() => {
+    if (state.speechStatus !== 'LOADING') return;
+    state.speechStatus = 'UNAVAILABLE';
+    updateVoice();
+    if (state.test) render();
+  }, 3000);
+  render();
+  syncGuard();
+
+  // The page must also work as a single downloaded file, so these are added only on the web.
+  if (location.protocol.startsWith('http')) {
+    document.head.append(
+      el('link', { rel: 'manifest', href: 'manifest.webmanifest' }),
+      el('link', { rel: 'apple-touch-icon', href: 'icons/icon-192.png' }));
+    if (window.isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {});
+  }
 })();
 </script>
 </body>
