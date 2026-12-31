@@ -2,6 +2,7 @@
 const PREFIX = 'littletutor-';
 const VERSION = `${PREFIX}v1`;
 const PAGE = './';
+const PAGES = ['./', 'index.html'].map((path) => new URL(path, self.location).pathname);
 const FILES = [PAGE, 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const TIMEOUT = 3000;
 
@@ -21,7 +22,8 @@ async function page(event) {
   const cache = await caches.open(VERSION);
   const network = fetch(event.request).then(async (response) => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    await cache.put(PAGE, response.clone());
+    // Opening an icon or the manifest is also a navigation, but is not the page.
+    if (PAGES.includes(new URL(event.request.url).pathname)) await cache.put(PAGE, response.clone());
     return response;
   });
   event.waitUntil(network.catch(() => {}));

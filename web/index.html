@@ -332,6 +332,7 @@ summary { cursor: pointer; min-height: 48px; }
   const TIP_KEY = 'littletutor.homeScreenTipClosed';
   const DAY = 86400000;
   const ADVANCE_DELAY = 400;
+  const REVEAL_DELAY = 500;
 
   const $ = (selector) => document.querySelector(selector);
   const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -403,25 +404,38 @@ summary { cursor: pointer; min-height: 48px; }
       }
       base = keepCurrentUser(parsed.data);
     }
-    state.data = change(base);
+    const next = change(base);
+    // Never store something the next start could not read.
+    if (!core.parseData(JSON.stringify(next)).ok) {
+      state.data = base;
+      render();
+      toast('無法儲存，資料已在其他分頁變更，請再試一次');
+      return false;
+    }
+    state.data = next;
     write(state.data);
     render();
     return !state.saveError;
   }
-  const update = (patch) => { Object.assign(state, patch); render(); };
-  const me = () => core.currentUser(state.data);
-
-  window.addEventListener('storage', (event) => {
-    if (event.key !== KEY || event.newValue === null || state.saveError) return;
-    const parsed = core.parseData(event.newValue);
-    if (!parsed.ok) return;
+  /** Picks up what other tabs saved. Closes dialogs that belong to a child who no longer exists. */
+  function sync() {
+    const raw = state.saveError ? null : readRaw();
+    const parsed = raw === null ? null : core.parseData(raw);
+    if (!parsed?.ok) return;
     const before = state.data?.currentUserId;
     state.data = keepCurrentUser(parsed.data);
     state.corrupt = null;
     if (before && state.data.currentUserId !== before) while (dialogs.length) closeDialog();
     updateVoice();
     render();
-  });
+  }
+  const update = (patch) => { Object.assign(state, patch); render(); };
+  const me = () => core.currentUser(state.data);
+
+  window.addEventListener('storage', (event) => { if (event.key === KEY) sync(); });
+  // A suspended page can miss storage events.
+  window.addEventListener('pageshow', (event) => { if (event.persisted) sync(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
   /* ---------- Dialogs and the Back button ---------- */
 
@@ -456,7 +470,11 @@ summary { cursor: pointer; min-height: 48px; }
   function openDialog({ style, label, content, refresh }) {
     const node = el(`dialog.${style}`, { 'aria-label': label }, content);
     const dialog = { node, refresh, focusKey: document.activeElement?.dataset?.key };
-    node.addEventListener('cancel', (event) => { event.preventDefault(); closeDialog(dialog); });
+    node.addEventListener('cancel', (event) => {
+      if (event.target !== node) return; // a cancelled file picker bubbles the same event
+      event.preventDefault();
+      closeDialog(dialog);
+    });
     node.addEventListener('close', () => closeDialog(dialog));
     document.body.append(node);
     dialogs.push(dialog);
@@ -603,6 +621,8 @@ summary { cursor: pointer; min-height: 48px; }
     const error = el('span.error', { id: 'title-error', role: 'alert' });
     const count = el('span.muted');
     const save = button('儲存', () => {
+      sync(); // another tab may have taken this title
+      if (!save.isConnected || save.disabled) return;
       const edited = { id: id || newId(), title: title.value, words: core.parseWords(words.value) };
       closeDialog();
       if (commit((data) => core.saveUnit(data, edited))) toast('已儲存課文');
@@ -640,10 +660,12 @@ summary { cursor: pointer; min-height: 48px; }
     const error = el('span.error', { role: 'alert' });
     const canAdd = () => name.value.trim() !== '' && !core.isDuplicateUserName(state.data, name.value);
     const add = button('新增', () => {
+      sync();
+      refreshName();
+      if (!add.isConnected || add.disabled) return;
       const added = name.value;
       name.value = '';
-      commit((data) => core.addUser(data, added, newId()));
-      toast(`已切換到「${added.trim()}」`);
+      if (commit((data) => core.addUser(data, added, newId()))) toast(`已切換到「${added.trim()}」`);
     });
     const refreshName = () => {
       error.textContent = core.isDuplicateUserName(state.data, name.value) ? '已經有這個名字了' : '';
@@ -651,7 +673,8 @@ summary { cursor: pointer; min-height: 48px; }
     };
     name.addEventListener('input', refreshName);
     name.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.isComposing && canAdd()) add.click();
+      // Safari reports the Enter that confirms Chinese input only as keyCode 229.
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 && canAdd()) add.click();
     });
 
     const setting = (patch) => commit((data) => ({ ...data, settings: { ...data.settings, ...patch } }));
@@ -876,6 +899,17 @@ summary { cursor: pointer; min-height: 48px; }
       if (test.round.finished) finishRound(); else showQuestion();
     }, ADVANCE_DELAY);
   }
+  // ✓/✗ replace the 對答案 button, so the second tap of a double tap must not mark the word.
+  function reveal() {
+    const { test } = state;
+    test.showAnswer = true;
+    test.revealing = true;
+    render();
+    setTimeout(() => {
+      test.revealing = false;
+      if (state.test === test) render();
+    }, REVEAL_DELAY);
+  }
   function finishRound() {
     const { test } = state;
     stopSpeaking();
@@ -953,7 +987,7 @@ summary { cursor: pointer; min-height: 48px; }
 
     const chosen = round.answers[round.index];
     const marks = () => el('div.marks', {}, [[true, '✓ 正確', 'yes'], [false, '✗ 錯誤', 'no']].map(([value, label, style]) =>
-      button(label, () => mark(value), { disabled: round.advancing }, `.${style}${round.advancing && chosen === value ? '.chosen' : ''}`)));
+      button(label, () => mark(value), { disabled: round.advancing || test.revealing }, `.${style}${round.advancing && chosen === value ? '.chosen' : ''}`)));
 
     if (!onBoard) {
       return el('main.test.two', {}, side,
@@ -965,14 +999,14 @@ summary { cursor: pointer; min-height: 48px; }
       board.node,
       locked ? marks() : el('div.row', {},
         board.undoButton, board.clearButton,
-        button('對答案', () => { test.showAnswer = true; render(); }, {}, '.grow'))));
+        button('對答案', reveal, {}, '.grow'))));
   }
 
   function createBoard() {
     const canvas = el('canvas', { role: 'img', 'aria-label': '手寫板' });
     const node = el('div.board', {}, canvas);
-    const undoButton = button('↶ 復原', () => { strokes.pop(); draw(); }, { 'data-key': 'undo' }, '.outline');
-    const clearButton = button('清空', () => { strokes.length = 0; draw(); }, {}, '.outline');
+    const undoButton = button('↶ 復原', () => { pointer = null; strokes.pop(); draw(); }, { 'data-key': 'undo' }, '.outline');
+    const clearButton = button('清空', () => { pointer = null; strokes.length = 0; draw(); }, {}, '.outline');
     const strokes = [];
     let frame = null; // board size when the first stroke was drawn; all points use its coordinates
     let pointer = null;

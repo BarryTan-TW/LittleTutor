@@ -213,6 +213,11 @@ test('board', { init: stored(board(seed())) }, async (page) => {
   await page.click('↶ 復原');
   assert.equal(await ink(page), blank);
   await page.mouse('mousePressed', box.x + 40, box.y + 40);
+  await page.eval(`document.querySelector('[data-key=undo]').click()`); // another finger
+  await page.mouse('mouseMoved', box.x + 90, box.y + 90);
+  await page.mouse('mouseReleased', box.x + 90, box.y + 90);
+  assert.equal(await ink(page), blank);
+  await page.mouse('mousePressed', box.x + 40, box.y + 40);
   await page.mouse('mouseMoved', box.x + 150, box.y + 150);
   await page.mouse('mouseReleased', box.x + 150, box.y + 150);
   assert.ok(await ink(page) > dot);
@@ -231,6 +236,22 @@ test('board', { init: stored(board(seed())) }, async (page) => {
   await page.click('✓ 正確');
   await at(page, 2, 3);
   assert.equal(await page.eval(`document.querySelector('[data-key=undo]').disabled`), true);
+});
+
+test('board-double-tap', { init: stored(board(seed())) }, async (page) => {
+  await start(page, '第二課');
+  await page.sees('對答案');
+  const { x, y } = await page.eval(`(() => { const r = document.querySelector('[data-key=對答案]').getBoundingClientRect(); return { x: r.x + r.width * 0.75, y: r.y + r.height / 2 }; })()`);
+  for (const wait of [150, 700]) {
+    await page.mouse('mousePressed', x, y);
+    await page.mouse('mouseReleased', x, y);
+    await page.eval(`new Promise((done) => setTimeout(done, ${wait}))`);
+  }
+  await at(page, 1, 1);
+  assert.deepEqual((await user(page)).records, []);
+  await page.click('✓ 正確');
+  await page.sees('回到首頁');
+  assert.deepEqual((await user(page)).records[0].results, [{ word: '火', isCorrect: true }]);
 });
 
 test('zhuyin-hidden', { init: stored(seed((d) => core.saveUnit(d, { id: 'b', title: '第二課', words: ['火星'] }))) }, async (page) => {
@@ -283,6 +304,33 @@ test('two-tabs', { init: stored(seed()) }, async (page) => {
   const current = await user(page);
   assert.deepEqual(current.units.map((u) => u.id), ['a', 'b', 'c']);
   assert.deepEqual(current.records.map((r) => r.unitTitle), ['新第二課']);
+});
+
+test('stale-tab', { init: stored(seed()) }, async (page) => {
+  // Writing from the same page sends no storage event, like a tab that was suspended.
+  const behind = (data) => page.eval(`localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(data))})`);
+  await page.click('新增課文');
+  await page.type('#unit-title', '第三課');
+  await page.type('#unit-words', '山');
+  const other = core.saveUnit(seed(), { id: 'c', title: '第三課', words: ['水'] });
+  await behind(other);
+  await page.click('儲存');
+  assert.equal(await page.eval(`document.querySelector('#title-error').textContent !== ''`), true);
+  assert.equal(await page.eval(`document.querySelector('#unit-words').value`), '山');
+  assert.deepEqual((await user(page)).units.map((u) => u.id), ['a', 'b', 'c']);
+  await page.type('#unit-title', '第四課');
+  await page.click('儲存');
+  assert.equal((await user(page)).units.length, 4);
+
+  await page.click('設定');
+  await page.type('#user-name', '小明');
+  await behind({ ...core.addUser(other, '小明', 'ming'), currentUserId: 'guest' });
+  await page.click('新增');
+  await page.sees('已經有這個名字了');
+  assert.equal((await saved(page)).users.length, 2);
+  // Cancelling the file picker keeps settings open.
+  await page.eval(`document.querySelector('dialog input[type=file]').dispatchEvent(new Event('cancel', { bubbles: true }))`);
+  assert.equal(await page.eval(`document.querySelectorAll('dialog[open]').length`), 1);
 });
 
 test('history', { init: stored(withRecords()) }, async (page) => {
@@ -339,8 +387,9 @@ test('backup-reminder', { init: stored(withRecords(1)) }, async (page) => {
 test('offline', { http: true, init: speech([LOCAL]) }, async (page, server) => {
   await page.eval('navigator.serviceWorker.ready.then(() => true)');
   await page.until('!!navigator.serviceWorker.controller');
+  await page.goto(`${server.url}icons/icon-192.png`);
   await server.stop();
-  await page.reload();
+  await page.goto(server.url);
   await page.click('新增課文單元');
   await page.type('#unit-title', '離線課');
   await page.type('#unit-words', '山');
