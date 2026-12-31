@@ -38,7 +38,7 @@
 - `addUser(data, name, id)`（並切換過去）、`switchUser(data, id)`、`deleteUser(data, id)`（最後一位時原樣回傳）、`currentUser(data): User`
 - `saveUnit(data, {id, title, words})`（id 存在為編輯，改名同步成績；否則加到最後）、`deleteUnit(data, id)`、`moveUnit(data, id, delta)`
 - `addRecord(data, userId, record)`、`clearRecords(data, unitTitle|null)`、`latestPercent(user, title): number|null`
-- `historyFor(user, unitTitle|null): { records, words: {word,total,correct,wrong,errorRate}[], summary: {count, latest, average, best} }`（百分比為四捨五入整數；沒有紀錄時為 null）
+- `historyFor(user, unitTitle|null): { records, words: {word,total,correct,wrong,errorRate}[], summary: {count, latest, average, best} }`（百分比無條件捨去取整數，同 app；沒有紀錄時為 null）
 - `newRound(words, practice, random)`、`answer(round, isCorrect)`（已 `advancing` 或 `finished` 時原樣回傳）、`advance(round)`、`roundResults(round)`；`Round = {words, index, answers, practice, advancing, finished}`
 - `parseData(text): {ok:true,data}|{ok:false,error}`、`backupName(date): string`
 - `pickVoice(voices, allowOnline): {status:'READY'|'ONLINE_BLOCKED'|'UNAVAILABLE', voice}`

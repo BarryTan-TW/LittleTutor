@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小小家教</title>
+<meta name="theme-color" content="#425A8C">
+</head>
+<body>
+<script id="core">
+/* Pure logic: no DOM, storage or clock access. Tested by web/tests/core.test.mjs. */
+(() => {
+  'use strict';
+
+  const MODES = ['MANUAL_CONFIRM', 'WRITING_BOARD'];
+  const ZHUYIN = new Map(`
+      我ㄨㄛˇ 你ㄋㄧˇ 他ㄊㄚ 她ㄊㄚ 它ㄊㄚ 的ㄉㄜ˙ 是ㄕˋ 不ㄅㄨˋ 在ㄗㄞˋ 人ㄖㄣˊ 有ㄧㄡˇ 和ㄏㄢˋ 這ㄓㄜˋ 中ㄓㄨㄥ
+      大ㄉㄚˋ 來ㄌㄞˊ 上ㄕㄤˋ 下ㄒㄧㄚˋ 國ㄍㄨㄛˊ 個ㄍㄜˋ 地ㄉㄧˋ 們ㄇㄣ˙ 裡ㄌㄧˇ 用ㄩㄥˋ 學ㄒㄩㄝˊ 一ㄧ 二ㄦˋ 三ㄙㄢ
+      四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 天ㄊㄧㄢ 空ㄎㄨㄥ 雲ㄩㄣˊ 山ㄕㄢ 水ㄕㄨㄟˇ 火ㄏㄨㄛˇ 星ㄒㄧㄥ
+      球ㄑㄧㄡˊ 金ㄐㄧㄣ 木ㄇㄨˋ 土ㄊㄨˇ 海ㄏㄞˇ 王ㄨㄤˊ 太ㄊㄞˋ 陽ㄧㄤˊ 月ㄩㄝˋ 亮ㄌㄧㄤˋ 蘋ㄆㄧㄥˊ 果ㄍㄨㄛˇ 香ㄒㄧㄤ 蕉ㄐㄧㄠ
+      橘ㄐㄩˊ 子ㄗˇ 西ㄒㄧ 瓜ㄍㄨㄚ 紅ㄏㄨㄥˊ 綠ㄌㄩˋ 藍ㄌㄢˊ 白ㄅㄞˊ 黑ㄏㄟ 黃ㄏㄨㄤˊ 請ㄑㄧㄥˇ 書ㄕㄨ 寫ㄒㄧㄝˇ 答ㄉㄚˊ
+      案ㄢˋ 教ㄐㄧㄠˋ 師ㄕ 生ㄕㄥ 課ㄎㄜˋ 文ㄨㄣˊ 單ㄉㄢ 元ㄩㄢˊ 小ㄒㄧㄠˇ 家ㄐㄧㄚ 校ㄒㄧㄠˋ 測ㄘㄜˋ 試ㄕˋ 名ㄇㄧㄥˊ
+      字ㄗˋ 詞ㄘˊ 語ㄩˇ 好ㄏㄠˇ 多ㄉㄨㄛ 少ㄕㄠˇ 看ㄎㄢˋ 聽ㄊㄧㄥ 說ㄕㄨㄛ 讀ㄉㄨˊ 動ㄉㄨㄥˋ 作ㄗㄨㄛˋ 走ㄗㄡˇ 跑ㄆㄠˇ
+      跳ㄊㄧㄠˋ 坐ㄗㄨㄛˋ 站ㄓㄢˋ 笑ㄒㄧㄠˋ 哭ㄎㄨ 貓ㄇㄠ 狗ㄍㄡˇ 鳥ㄋㄧㄠˇ 魚ㄩˊ 馬ㄇㄚˇ 牛ㄋㄧㄡˊ 羊ㄧㄤˊ 豬ㄓㄨ 兔ㄊㄨˋ
+      象ㄒㄧㄤˋ 獅ㄕ 虎ㄏㄨˇ 猴ㄏㄡˊ 龍ㄌㄨㄥˊ 蛇ㄕㄜˊ 吃ㄔ 飯ㄈㄢˋ 喝ㄏㄜ 茶ㄔㄚˊ 衣ㄧ 服ㄈㄨˊ 包ㄅㄠ 筆ㄅㄧˇ
+      電ㄉㄧㄢˋ 視ㄕˋ 機ㄐㄧ 手ㄕㄡˇ 又ㄧㄡˋ 可ㄎㄜˇ 以ㄧˇ 也ㄧㄝˇ 到ㄉㄠˋ 得ㄉㄜˊ 要ㄧㄠˋ 就ㄐㄧㄡˋ 出ㄔㄨ 去ㄑㄩˋ
+      過ㄍㄨㄛˋ 會ㄏㄨㄟˋ 自ㄗˋ 己ㄐㄧˇ
+    `.trim().split(/\s+/).map((entry) => [entry[0], entry.slice(1)]));
+
+  const unique = (items) => [...new Set(items)];
+  const chars = (word) => Array.from(word);
+  const zhuyin = (char) => ZHUYIN.get(char) || '';
+  const parseWords = (input) =>
+    unique(input.split(/[、，,；;\n\r]+/).map((word) => word.trim()).filter(Boolean));
+
+  function titleError(title, otherTitles) {
+    const trimmed = title.trim();
+    if (!trimmed) return '請輸入課文名稱';
+    return otherTitles.some((other) => other.trim() === trimmed) ? '已有同名課文，請換一個名稱' : null;
+  }
+
+  const newUser = (id, name) => ({ id, name, units: [], records: [] });
+  const createData = (id) => ({
+    version: 1,
+    currentUserId: id,
+    settings: { testingMode: MODES[0], speechRate: 1, allowOnlineVoice: false },
+    lastBackupAt: null,
+    users: [newUser(id, '訪客')],
+  });
+
+  const currentUser = (data) => data.users.find((user) => user.id === data.currentUserId);
+  const editUser = (data, userId, change) => ({
+    ...data,
+    users: data.users.map((user) => (user.id === userId ? { ...user, ...change(user) } : user)),
+  });
+  const editCurrent = (data, change) => editUser(data, data.currentUserId, change);
+
+  const userKey = (name) => name.trim().toLowerCase();
+  const isDuplicateUserName = (data, name) => data.users.some((user) => userKey(user.name) === userKey(name));
+  const addUser = (data, name, id) => ({
+    ...data, currentUserId: id, users: [...data.users, newUser(id, name.trim())],
+  });
+  const switchUser = (data, id) =>
+    (data.users.some((user) => user.id === id) ? { ...data, currentUserId: id } : data);
+  function deleteUser(data, id) {
+    const users = data.users.filter((user) => user.id !== id);
+    if (!users.length) return data;
+    return { ...data, users, currentUserId: data.currentUserId === id ? users[0].id : data.currentUserId };
+  }
+
+  const saveUnit = (data, { id, title, words }) => editCurrent(data, (user) => {
+    const unit = { id, title: title.trim(), words };
+    const old = user.units.find((item) => item.id === id);
+    if (!old) return { units: [...user.units, unit] };
+    // Records link to units by title (ADR-0003).
+    return {
+      units: user.units.map((item) => (item.id === id ? unit : item)),
+      records: user.records.map((record) =>
+        (record.unitTitle === old.title ? { ...record, unitTitle: unit.title } : record)),
+    };
+  });
+  const deleteUnit = (data, id) => editCurrent(data, (user) => {
+    const title = user.units.find((unit) => unit.id === id)?.title;
+    return {
+      units: user.units.filter((unit) => unit.id !== id),
+      records: user.records.filter((record) => record.unitTitle !== title),
+    };
+  });
+  const moveUnit = (data, id, delta) => editCurrent(data, (user) => {
+    const units = [...user.units];
+    const from = units.findIndex((unit) => unit.id === id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= units.length) return {};
+    [units[from], units[to]] = [units[to], units[from]];
+    return { units };
+  });
+
+  const addRecord = (data, userId, record) =>
+    editUser(data, userId, (user) => ({ records: [...user.records, record] }));
+  const clearRecords = (data, unitTitle) => editCurrent(data, (user) => ({
+    records: unitTitle === null ? [] : user.records.filter((record) => record.unitTitle !== unitTitle),
+  }));
+
+  const correctCount = (record) => record.results.filter((result) => result.isCorrect).length;
+  const percentOf = (part, total) => (total ? Math.floor((part * 100) / total) : 0);
+  const recordPercent = (record) => percentOf(correctCount(record), record.results.length);
+  const newestFirst = (records) => [...records].sort((a, b) => b.timestamp - a.timestamp);
+  function latestPercent(user, title) {
+    const latest = newestFirst(user.records.filter((record) => record.unitTitle === title))[0];
+    return latest ? recordPercent(latest) : null;
+  }
+
+  function historyFor(user, unitTitle) {
+    const records = newestFirst(user.records.filter((r) => unitTitle === null || r.unitTitle === unitTitle));
+    const stats = new Map();
+    for (const { word, isCorrect } of records.flatMap((record) => record.results)) {
+      const stat = stats.get(word) || { word, total: 0, correct: 0 };
+      stat.total += 1;
+      stat.correct += isCorrect ? 1 : 0;
+      stats.set(word, stat);
+    }
+    const words = [...stats.values()]
+      .map((s) => ({ ...s, wrong: s.total - s.correct, errorRate: (s.total - s.correct) / s.total }))
+      .sort((a, b) => b.errorRate - a.errorRate || b.wrong - a.wrong || (a.word < b.word ? -1 : 1));
+    const ratios = records.map((record) => correctCount(record) / record.results.length);
+    const summary = {
+      count: records.length,
+      latest: records.length ? recordPercent(records[0]) : null,
+      average: records.length ? Math.floor((ratios.reduce((a, b) => a + b, 0) * 100) / ratios.length + 1e-9) : null,
+      best: records.length ? Math.max(...records.map(recordPercent)) : null,
+    };
+    return { records, words, summary };
+  }
+
+  function newRound(words, practice, random) {
+    const shuffled = [...words];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return { words: shuffled, index: 0, answers: [], practice, advancing: false, finished: false };
+  }
+  function answer(round, isCorrect) {
+    if (round.advancing || round.finished) return round;
+    const answers = [...round.answers];
+    answers[round.index] = isCorrect;
+    return { ...round, answers, advancing: true };
+  }
+  function advance(round) {
+    if (round.finished) return round;
+    const last = round.index + 1 >= round.words.length;
+    return { ...round, advancing: false, finished: last, index: last ? round.index : round.index + 1 };
+  }
+  const roundResults = (round) =>
+    round.words.map((word, index) => ({ word, isCorrect: round.answers[index] === true }));
+
+  const isText = (value) => typeof value === 'string' && value.trim() !== '';
+  const isTime = (value) => Number.isFinite(value) && Math.abs(value) <= 8.64e15;
+  const allUnique = (items) => new Set(items).size === items.length;
+  const isUnit = (unit) => isText(unit?.id) && isText(unit.title)
+    && Array.isArray(unit.words) && unit.words.every(isText);
+  const isRecord = (record) => isText(record?.id) && isText(record.unitTitle) && isTime(record.timestamp)
+    && Array.isArray(record.results) && record.results.length > 0
+    && record.results.every((result) => isText(result?.word) && typeof result.isCorrect === 'boolean');
+  const isUser = (user) => isText(user?.id) && isText(user.name)
+    && Array.isArray(user.units) && user.units.every(isUnit)
+    && allUnique(user.units.map((unit) => unit.id)) && allUnique(user.units.map((unit) => unit.title.trim()))
+    && Array.isArray(user.records) && user.records.every(isRecord)
+    && allUnique(user.records.map((record) => record.id));
+
+  function parseData(text) {
+    let data;
+    try { data = JSON.parse(text); } catch { return { ok: false, error: '這不是有效的 LittleTutor 資料。' }; }
+    if (data?.version !== 1) return { ok: false, error: '資料版本不支援，或不是 LittleTutor 的資料。' };
+    const { settings, users } = data;
+    const valid = MODES.includes(settings?.testingMode) && settings.speechRate >= 0.5 && settings.speechRate <= 2
+      && typeof settings.speechRate === 'number' && typeof settings.allowOnlineVoice === 'boolean'
+      && (data.lastBackupAt === null || isTime(data.lastBackupAt))
+      && Array.isArray(users) && users.length > 0 && users.every(isUser)
+      && allUnique(users.map((user) => user.id)) && allUnique(users.map((user) => userKey(user.name)))
+      && users.some((user) => user.id === data.currentUserId);
+    return valid ? { ok: true, data } : { ok: false, error: '資料內容不完整或已損壞。' };
+  }
+
+  function backupName(date) {
+    const pad = (number) => String(number).padStart(2, '0');
+    return `littletutor-backup-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}.json`;
+  }
+
+  function pickVoice(voices, allowOnline) {
+    const rank = (voice) => {
+      const lang = voice.lang.toLowerCase().replace(/_/g, '-');
+      if (!/^(zh|cmn)(-|$)/.test(lang) || /-(hk|mo)\b/.test(lang)) return -1;
+      if (/-tw\b/.test(lang)) return 0;
+      return /-cn\b/.test(lang) ? 1 : 2;
+    };
+    const chinese = voices.filter((voice) => rank(voice) >= 0).sort((a, b) => rank(a) - rank(b));
+    const local = chinese.find((voice) => voice.localService);
+    if (local) return { status: 'READY', voice: local };
+    if (!chinese.length) return { status: 'UNAVAILABLE', voice: null };
+    return allowOnline ? { status: 'READY', voice: chinese[0] } : { status: 'ONLINE_BLOCKED', voice: null };
+  }
+
+  globalThis.LittleTutorCore = {
+    parseWords, titleError, chars, zhuyin, createData, currentUser, isDuplicateUserName, addUser, switchUser,
+    deleteUser, saveUnit, deleteUnit, moveUnit, addRecord, clearRecords, correctCount, recordPercent,
+    latestPercent, historyFor, newRound, answer, advance, roundResults, parseData, backupName, pickVoice,
+  };
+})();
+</script>
+</body>
+</html>
